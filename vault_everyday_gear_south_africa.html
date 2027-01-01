@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAULT. — Everyday Gear, South Africa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- EmailJS Browser SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    /* Smooth custom scrollbar for drawer & category row */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d5d5ce;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#FAF9F6] text-[#1A1A1A] font-sans antialiased selection:bg-[#1A1A1A] selection:text-[#FAF9F6]">
+
+  <!-- Announcement strip -->
+  <div id="announcement-strip" class="bg-[#1A1A1A] text-[#FAF9F6] text-xs tracking-wide text-center py-2.5 px-4">
+    Free delivery anywhere in South Africa on orders over R1 000,00 · Standard courier R95,00
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E5E5E0]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <a
+        href="#top"
+        id="brand-logo"
+        class="text-xl font-bold tracking-tight text-[#1A1A1A]"
+      >
+        VAULT.
+      </a>
+
+      <nav
+        id="header-nav"
+        aria-label="Product categories"
+        class="hidden md:flex items-center gap-6"
+      ></nav>
+
+      <button
+        type="button"
+        id="open-basket-btn"
+        class="inline-flex items-center gap-2 text-sm font-medium text-[#1A1A1A] bg-white border border-[#E5E5E0] hover:border-[#1A1A1A] rounded-full px-4 py-2 transition-colors cursor-pointer"
+      >
+        <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+        <span>Basket</span>
+        <span
+          id="header-basket-count"
+          class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs bg-[#1A1A1A] text-[#FAF9F6] rounded-full"
+        >
+          0
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <main id="top" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <!-- Hero -->
+    <section class="py-12 sm:py-16 lg:py-20 border-b border-[#E5E5E0]">
+      <div class="max-w-2xl">
+        <p class="text-xs uppercase tracking-[0.14em] text-[#666660] mb-4">
+          South Africa · Nationwide Courier
+        </p>
+        <h1 class="text-3xl sm:text-5xl font-serif font-medium tracking-tight leading-[1.12] text-[#1A1A1A]">
+          Everyday gear, ready to ship from South Africa.
+        </h1>
+        <p class="mt-5 text-base sm:text-lg text-[#666660] leading-relaxed">
+          Practical apparel, vegetable-tanned leather goods, and desk objects
+          built to be used daily. Put together your basket and we&apos;ll email
+          you a clean summary receipt right away.
+        </p>
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a
+            href="#catalogue"
+            class="inline-flex items-center gap-2 bg-[#1A1A1A] text-[#FAF9F6] text-sm font-medium px-6 py-3 rounded-full hover:bg-[#333330] transition-colors"
+          >
+            Browse catalogue
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <button
+            type="button"
+            id="hero-basket-btn"
+            class="inline-flex items-center gap-2 bg-white text-[#1A1A1A] border border-[#E5E5E0] text-sm font-medium px-6 py-3 rounded-full hover:border-[#1A1A1A] transition-colors cursor-pointer"
+          >
+            View basket (0)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filter -->
+    <section
+      id="catalogue"
+      class="pt-10 pb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+    >
+      <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0"></div>
+      <p id="item-count-label" class="text-sm text-[#666660]">Showing 9 items</p>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="pb-20">
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-[#E5E5E0] py-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-[#666660]">
+      <div>
+        <span class="font-semibold text-[#1A1A1A]">VAULT.</span> —
+        Everyday gear, ready to ship from South Africa.
+      </div>
+      <p id="footer-delivery-note">Free delivery over R1 000,00.</p>
+    </footer>
+  </main>
+
+  <!-- Basket Drawer Backdrop -->
+  <div
+    id="basket-backdrop"
+    class="fixed inset-0 z-40 bg-[#1A1A1A]/40 backdrop-blur-[1px] transition-opacity hidden"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Basket Drawer -->
+  <aside
+    id="basket-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Shopping basket"
+    class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-[#FAF9F6] border-l border-[#E5E5E0] flex flex-col transition-transform duration-300 ease-out translate-x-full"
+  >
+    <!-- Drawer Header -->
+    <div class="px-6 py-5 border-b border-[#E5E5E0] flex items-center justify-between bg-white">
+      <div>
+        <h2 class="text-lg font-semibold text-[#1A1A1A]">Your basket</h2>
+        <p id="drawer-item-count" class="text-xs text-[#666660] mt-0.5">0 items</p>
+      </div>
+      <button
+        type="button"
+        id="close-basket-btn"
+        aria-label="Close basket"
+        class="p-2 text-[#666660] hover:text-[#1A1A1A] rounded-full hover:bg-[#FAF9F6] transition-colors cursor-pointer"
+      >
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Free Delivery Indicator -->
+    <div id="free-delivery-banner" class="hidden px-6 py-3 bg-[#F3F2EE] border-b border-[#E5E5E0] text-xs text-[#1A1A1A]">
+      <span id="free-delivery-text"></span>
+      <div class="mt-2 h-1 w-full bg-[#E5E5E0] rounded-full overflow-hidden">
+        <div
+          id="free-delivery-bar"
+          class="h-full bg-[#1A1A1A] transition-all duration-300"
+          style="width: 0%"
+        ></div>
+      </div>
+    </div>
+
+    <!-- Drawer Body -->
+    <div id="drawer-body" class="flex-1 overflow-y-auto px-6 py-5"></div>
+
+    <!-- Drawer Footer / Receipt Form -->
+    <div id="drawer-footer" class="hidden border-t border-[#E5E5E0] bg-white px-6 py-5 space-y-4">
+      <!-- Totals -->
+      <div class="space-y-1.5 text-sm">
+        <div class="flex items-center justify-between text-[#666660]">
+          <span>Subtotal</span>
+          <span id="summary-subtotal">R0,00</span>
+        </div>
+        <div class="flex items-center justify-between text-[#666660]">
+          <span>Delivery</span>
+          <span id="summary-delivery">R0,00</span>
+        </div>
+        <div class="flex items-center justify-between font-semibold text-[#1A1A1A] pt-2 border-t border-[#E5E5E0]">
+          <span>Total</span>
+          <span id="summary-total">R0,00</span>
+        </div>
+      </div>
+
+      <!-- Email Receipt Form -->
+      <form id="receipt-form" class="space-y-2.5" novalidate>
+        <label for="receipt-email" class="block text-xs font-medium text-[#1A1A1A]">
+          Email address for your basket receipt
+        </label>
+        <div class="relative">
+          <i data-lucide="mail" class="w-4 h-4 text-[#666660] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input
+            id="receipt-email"
+            type="email"
+            placeholder="you@example.com"
+            class="w-full pl-9 pr-3 py-2.5 text-sm bg-[#FAF9F6] border border-[#E5E5E0] rounded-md text-[#1A1A1A] placeholder:text-[#999992] focus:outline-none focus:border-[#1A1A1A] transition-colors"
+          />
+        </div>
+
+        <p
+          id="email-error"
+          class="hidden text-xs text-red-700 bg-red-50 border border-red-200 rounded-md px-3 py-2"
+          role="alert"
+        ></p>
+
+        <button
+          type="submit"
+          id="send-receipt-btn"
+          class="w-full inline-flex items-center justify-center gap-2 bg-[#1A1A1A] text-[#FAF9F6] text-sm font-medium py-3 px-4 rounded-md hover:bg-[#333330] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer"
+        >
+          Send receipt
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <script>
+    // Permanently configured EmailJS credentials — no UI or localStorage overrides
+    const EMAILJS_SERVICE_ID = 'service_i65t995';
+    const EMAILJS_TEMPLATE_ID = 'template_qqxtq2d';
+    const EMAILJS_PUBLIC_KEY = 'SN-bHhWaTfMfIOKty';
+
+    const FREE_DELIVERY_THRESHOLD = 1000;
+    const STANDARD_DELIVERY_FEE = 95;
+    const CART_STORAGE_KEY = 'vault_basket_items_v1';
+
+    // Currency formatter for South African Rand (R)
+    const formatRand = (amount) => {
+      return `R${Number(amount).toLocaleString('en-ZA', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}`;
+    };
+
+    const PRODUCTS = [
+      {
+        id: 'vlt-001',
+        name: 'Waxed Canvas Weekender',
+        category: 'Leather Goods',
+        price: 1650,
+        note: '18oz canvas & saddle leather · Olive',
+        description:
+          'Cut for two-day trips without the bulk. Solid brass zip, vegetable-tanned leather grab handles, and a wipe-clean cotton lining.',
+        image:
+          'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-002',
+        name: 'Full-Grain Cardholder',
+        category: 'Leather Goods',
+        price: 480,
+        note: 'Vegetable-tanned leather · Cognac',
+        description:
+          'Holds up to six cards and folded notes flat in your front pocket. Hand-burnished edges that darken nicely with daily wear.',
+        image:
+          'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-003',
+        name: 'Heavyweight Boxy Tee',
+        category: 'Apparel',
+        price: 420,
+        note: '280gsm combed cotton · Off-White',
+        description:
+          'Cut slightly loose with a thick ribbed collar that holds its shape wash after wash. Pre-shrunk and locally stitched.',
+        image:
+          'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-004',
+        name: 'Brushed Fleece Crewneck',
+        category: 'Apparel',
+        price: 890,
+        note: 'Cotton fleece · Washed Slate',
+        description:
+          'Warm enough for chilly Highveld mornings, breathable enough indoors. Clean cuffs and zero loud logos.',
+        image:
+          'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-005',
+        name: 'Merino Ribbed Beanie',
+        category: 'Accessories',
+        price: 340,
+        note: '100% merino wool · Espresso',
+        description:
+          'Soft, non-itchy warmth that packs flat into any jacket pocket. Finished with a neat turn-up cuff.',
+        image:
+          'https://images.unsplash.com/photo-1576871337632-b9aef4c17ab9?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-006',
+        name: 'Everyday Sling Pack',
+        category: 'Accessories',
+        price: 780,
+        note: 'Recycled nylon · Matte Black',
+        description:
+          'Holds keys, wallet, sunglasses, and a small bottle comfortably across your chest or back. Water-resistant outer shell.',
+        image:
+          'https://images.unsplash.com/photo-1622560480605-d83c853bc5c3?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-007',
+        name: 'Insulated Travel Mug (450ml)',
+        category: 'Home Objects',
+        price: 380,
+        note: 'Stainless steel · Forest Green',
+        description:
+          'Keeps filter coffee hot for six hours and fits neatly into standard car cup holders. Leak-proof flip lid.',
+        image:
+          'https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-008',
+        name: 'Hardcover Dot-Grid Notebook',
+        category: 'Home Objects',
+        price: 260,
+        note: 'A5 · 120gsm cream paper',
+        description:
+          'Lays flat on your desk without fighting back. Fountain-pen friendly pages with a ribbon marker and back pocket.',
+        image:
+          'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'vlt-009',
+        name: 'Stoneware Pour-Over Carafe',
+        category: 'Home Objects',
+        price: 620,
+        note: 'Matte glaze · Warm Sand',
+        description:
+          'Wheel-thrown ceramic carafe for slow morning brews. Comfortable handle and a clean, drip-free spout.',
+        image:
+          'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=900&q=80',
+      },
+    ];
+
+    const CATEGORIES = ['All', 'Apparel', 'Leather Goods', 'Accessories', 'Home Objects'];
+
+    // State
+    let selectedCategory = 'All';
+    let cart = [];
+    let isBasketOpen = false;
+    let justAddedId = null;
+    let justAddedTimeout = null;
+    let isSending = false;
+    let sentConfirmation = null;
+
+    // Load cart from localStorage
+    try {
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      if (saved) cart = JSON.parse(saved);
+    } catch {
+      cart = [];
+    }
+
+    // Initialize EmailJS
+    if (window.emailjs) {
+      window.emailjs.init(EMAILJS_PUBLIC_KEY);
+    }
+
+    // Save cart to localStorage
+    const saveCart = () => {
+      try {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+      } catch {
+        // Ignore storage quota errors silently
+      }
+    };
+
+    // Helpers
+    const getItemCount = () => cart.reduce((sum, item) => sum + item.quantity, 0);
+    const getSubtotal = () => cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const getDelivery = (subtotal) =>
+      cart.length === 0 ? 0 : subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+
+    const generateOrderId = () => {
+      const num = Math.floor(100000 + Math.random() * 900000);
+      return `VLT-${num}`;
+    };
+
+    // DOM Elements
+    const announcementStrip = document.getElementById('announcement-strip');
+    const footerDeliveryNote = document.getElementById('footer-delivery-note');
+    const headerNav = document.getElementById('header-nav');
+    const categoryPills = document.getElementById('category-pills');
+    const itemCountLabel = document.getElementById('item-count-label');
+    const productGrid = document.getElementById('product-grid');
+    const headerBasketCount = document.getElementById('header-basket-count');
+    const heroBasketBtn = document.getElementById('hero-basket-btn');
+    const basketBackdrop = document.getElementById('basket-backdrop');
+    const basketDrawer = document.getElementById('basket-drawer');
+    const drawerItemCount = document.getElementById('drawer-item-count');
+    const freeDeliveryBanner = document.getElementById('free-delivery-banner');
+    const freeDeliveryText = document.getElementById('free-delivery-text');
+    const freeDeliveryBar = document.getElementById('free-delivery-bar');
+    const drawerBody = document.getElementById('drawer-body');
+    const drawerFooter = document.getElementById('drawer-footer');
+    const summarySubtotal = document.getElementById('summary-subtotal');
+    const summaryDelivery = document.getElementById('summary-delivery');
+    const summaryTotal = document.getElementById('summary-total');
+    const receiptForm = document.getElementById('receipt-form');
+    const receiptEmailInput = document.getElementById('receipt-email');
+    const emailErrorEl = document.getElementById('email-error');
+    const sendReceiptBtn = document.getElementById('send-receipt-btn');
+
+    // Static text with formatter
+    announcementStrip.textContent = `Free delivery anywhere in South Africa on orders over ${formatRand(FREE_DELIVERY_THRESHOLD)} · Standard courier ${formatRand(STANDARD_DELIVERY_FEE)}`;
+    footerDeliveryNote.textContent = `Free delivery over ${formatRand(FREE_DELIVERY_THRESHOLD)}.`;
+
+    // Render functions
+    const renderCategories = () => {
+      headerNav.innerHTML = CATEGORIES.map(
+        (cat) => `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="text-sm transition-colors cursor-pointer ${
+              selectedCategory === cat
+                ? 'text-[#1A1A1A] font-medium underline underline-offset-4'
+                : 'text-[#666660] hover:text-[#1A1A1A]'
+            }"
+          >
+            ${cat}
+          </button>
+        `
+      ).join('');
+
+      categoryPills.innerHTML = CATEGORIES.map(
+        (cat) => `
+          <button
+            type="button"
+            data-category="${cat}"
+            class="whitespace-nowrap text-sm px-4 py-2 rounded-full border transition-colors cursor-pointer ${
+              selectedCategory === cat
+                ? 'bg-[#1A1A1A] text-[#FAF9F6] border-[#1A1A1A]'
+                : 'bg-white text-[#666660] border-[#E5E5E0] hover:border-[#1A1A1A] hover:text-[#1A1A1A]'
+            }"
+          >
+            ${cat}
+          </button>
+        `
+      ).join('');
+    };
+
+    const renderProducts = () => {
+      const filtered =
+        selectedCategory === 'All'
+          ? PRODUCTS
+          : PRODUCTS.filter((item) => item.category === selectedCategory);
+
+      itemCountLabel.textContent = `Showing ${filtered.length} ${
+        filtered.length === 1 ? 'item' : 'items'
+      }`;
+
+      productGrid.innerHTML = filtered
+        .map((product) => {
+          const isAdded = justAddedId === product.id;
+          return `
+            <article class="bg-white border border-[#E5E5E0] rounded-lg overflow-hidden flex flex-col group transition-colors hover:border-[#CFCFC8]">
+              <div class="aspect-[4/3] w-full overflow-hidden bg-[#F1F0EC]">
+                <img
+                  src="${product.image}"
+                  alt="${product.name}"
+                  loading="lazy"
+                  class="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              </div>
+
+              <div class="p-5 flex-1 flex flex-col">
+                <div class="flex items-start justify-between gap-3">
+                  <div>
+                    <p class="text-xs text-[#666660] mb-1">${product.category}</p>
+                    <h2 class="text-base font-medium text-[#1A1A1A] leading-snug">${product.name}</h2>
+                  </div>
+                  <span class="text-sm font-medium text-[#1A1A1A] whitespace-nowrap">
+                    ${formatRand(product.price)}
+                  </span>
+                </div>
+
+                <p class="text-xs text-[#666660] mt-2">${product.note}</p>
+                <p class="text-sm text-[#666660] mt-3 leading-relaxed flex-1">
+                  ${product.description}
+                </p>
+
+                <button
+                  type="button"
+                  data-add-id="${product.id}"
+                  class="mt-5 w-full inline-flex items-center justify-center gap-2 text-sm font-medium py-2.5 px-4 rounded-md border transition-colors cursor-pointer ${
+                    isAdded
+                      ? 'bg-[#1A1A1A] text-[#FAF9F6] border-[#1A1A1A]'
+                      : 'bg-[#FAF9F6] text-[#1A1A1A] border-[#E5E5E0] hover:bg-[#1A1A1A] hover:text-[#FAF9F6] hover:border-[#1A1A1A]'
+                  }"
+                >
+                  ${
+                    isAdded
+                      ? '<i data-lucide="check" class="w-4 h-4"></i> Added to basket'
+                      : '<i data-lucide="plus" class="w-4 h-4"></i> Add to basket'
+                  }
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      lucide.createIcons();
+    };
+
+    const renderBasket = () => {
+      const count = getItemCount();
+      const subtotal = getSubtotal();
+      const delivery = getDelivery(subtotal);
+      const total = subtotal + delivery;
+      const amountUntilFree = Math.max(0, FREE_DELIVERY_THRESHOLD - subtotal);
+
+      headerBasketCount.textContent = count;
+      heroBasketBtn.textContent = `View basket (${count})`;
+      drawerItemCount.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+
+      // Free delivery progress bar
+      if (cart.length > 0 && !sentConfirmation) {
+        freeDeliveryBanner.classList.remove('hidden');
+        freeDeliveryText.innerHTML =
+          amountUntilFree > 0
+            ? `Add <strong>${formatRand(amountUntilFree)}</strong> more for free delivery.`
+            : "You've unlocked free nationwide delivery.";
+        freeDeliveryBar.style.width = `${Math.min(
+          100,
+          (subtotal / FREE_DELIVERY_THRESHOLD) * 100
+        )}%`;
+      } else {
+        freeDeliveryBanner.classList.add('hidden');
+      }
+
+      // Drawer Body
+      if (sentConfirmation) {
+        drawerBody.innerHTML = `
+          <div class="bg-white border border-[#E5E5E0] rounded-lg p-6 text-center mt-6">
+            <div class="w-10 h-10 rounded-full bg-[#1A1A1A] text-[#FAF9F6] flex items-center justify-center mx-auto mb-4">
+              <i data-lucide="check" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-base font-semibold text-[#1A1A1A]">Order summary sent.</h3>
+            <p class="text-sm text-[#666660] mt-2 leading-relaxed">
+              We&apos;ve emailed your basket receipt to
+              <span class="font-medium text-[#1A1A1A]">${sentConfirmation.email}</span>.
+              Check your spam folder if it doesn&apos;t show up in a minute.
+            </p>
+            <div class="mt-5 pt-4 border-t border-[#E5E5E0] flex items-center justify-between text-xs text-[#666660]">
+              <span>Reference</span>
+              <span class="font-medium text-[#1A1A1A]">${sentConfirmation.orderId}</span>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs text-[#666660]">
+              <span>Total</span>
+              <span class="font-medium text-[#1A1A1A]">${sentConfirmation.total}</span>
+            </div>
+            <button
+              type="button"
+              id="keep-shopping-sent-btn"
+              class="mt-6 w-full bg-[#1A1A1A] text-[#FAF9F6] text-sm font-medium py-2.5 px-4 rounded-md hover:bg-[#333330] transition-colors cursor-pointer"
+            >
+              Keep shopping
+            </button>
+          </div>
+        `;
+        drawerFooter.classList.add('hidden');
+      } else if (cart.length === 0) {
+        drawerBody.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12">
+            <i data-lucide="shopping-bag" class="w-8 h-8 text-[#666660] mb-3"></i>
+            <p class="text-base font-medium text-[#1A1A1A]">Your basket is empty</p>
+            <p class="text-sm text-[#666660] mt-1 max-w-xs">
+              Add a few items to see your subtotal and send yourself a receipt.
+            </p>
+            <button
+              type="button"
+              id="keep-shopping-empty-btn"
+              class="mt-6 bg-white border border-[#E5E5E0] hover:border-[#1A1A1A] text-[#1A1A1A] text-sm font-medium px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+            >
+              Keep shopping
+            </button>
+          </div>
+        `;
+        drawerFooter.classList.add('hidden');
+      } else {
+        drawerBody.innerHTML = `
+          <ul class="divide-y divide-[#E5E5E0]">
+            ${cart
+              .map(
+                (item) => `
+                  <li class="py-4 flex gap-4">
+                    <img
+                      src="${item.image}"
+                      alt="${item.name}"
+                      class="w-20 h-20 object-cover rounded-md border border-[#E5E5E0] bg-[#F1F0EC] flex-shrink-0"
+                    />
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-start justify-between gap-2">
+                        <h3 class="text-sm font-medium text-[#1A1A1A] leading-snug">
+                          ${item.name}
+                        </h3>
+                        <button
+                          type="button"
+                          data-remove-id="${item.id}"
+                          aria-label="Remove ${item.name}"
+                          class="text-[#666660] hover:text-[#1A1A1A] p-0.5 cursor-pointer"
+                        >
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </div>
+                      <p class="text-xs text-[#666660] mt-0.5">
+                        ${formatRand(item.price)} each
+                      </p>
+                      <div class="mt-3 flex items-center justify-between">
+                        <div class="inline-flex items-center border border-[#E5E5E0] bg-white rounded-md">
+                          <button
+                            type="button"
+                            data-qty-id="${item.id}"
+                            data-qty-delta="-1"
+                            aria-label="Decrease quantity of ${item.name}"
+                            class="p-1.5 text-[#666660] hover:text-[#1A1A1A] cursor-pointer"
+                          >
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                          </button>
+                          <span class="px-3 text-xs font-medium text-[#1A1A1A] min-w-[28px] text-center">
+                            ${item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            data-qty-id="${item.id}"
+                            data-qty-delta="1"
+                            aria-label="Increase quantity of ${item.name}"
+                            class="p-1.5 text-[#666660] hover:text-[#1A1A1A] cursor-pointer"
+                          >
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                          </button>
+                        </div>
+                        <span class="text-sm font-medium text-[#1A1A1A]">
+                          ${formatRand(item.price * item.quantity)}
+                        </span>
+                      </div>
+                    </div>
+                  </li>
+                `
+              )
+              .join('')}
+          </ul>
+        `;
+        drawerFooter.classList.remove('hidden');
+        summarySubtotal.textContent = formatRand(subtotal);
+        summaryDelivery.textContent = delivery === 0 ? 'Free' : formatRand(delivery);
+        summaryTotal.textContent = formatRand(total);
+      }
+
+      lucide.createIcons();
+    };
+
+    // Drawer open / close
+    const openBasket = () => {
+      emailErrorEl.classList.add('hidden');
+      emailErrorEl.textContent = '';
+      isBasketOpen = true;
+      basketBackdrop.classList.remove('hidden');
+      basketDrawer.classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
+    };
+
+    const closeBasket = () => {
+      isBasketOpen = false;
+      basketBackdrop.classList.add('hidden');
+      basketDrawer.classList.add('translate-x-full');
+      document.body.style.overflow = '';
+    };
+
+    // Cart actions
+    const addToBasket = (productId) => {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      sentConfirmation = null;
+      const existing = cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      saveCart();
+
+      justAddedId = productId;
+      if (justAddedTimeout) clearTimeout(justAddedTimeout);
+      renderProducts();
+      renderBasket();
+
+      justAddedTimeout = setTimeout(() => {
+        if (justAddedId === productId) {
+          justAddedId = null;
+          renderProducts();
+        }
+      }, 1200);
+    };
+
+    const updateQuantity = (productId, delta) => {
+      cart = cart
+        .map((item) =>
+          item.id === productId ? { ...item, quantity: item.quantity + delta } : item
+        )
+        .filter((item) => item.quantity > 0);
+      saveCart();
+      renderBasket();
+    };
+
+    const removeItem = (productId) => {
+      cart = cart.filter((item) => item.id !== productId);
+      saveCart();
+      renderBasket();
+    };
+
+    // Event listeners
+    document.getElementById('brand-logo').addEventListener('click', (e) => {
+      e.preventDefault();
+      selectedCategory = 'All';
+      renderCategories();
+      renderProducts();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    document.addEventListener('click', (e) => {
+      // Category button
+      const catBtn = e.target.closest('[data-category]');
+      if (catBtn) {
+        selectedCategory = catBtn.dataset.category;
+        renderCategories();
+        renderProducts();
+        return;
+      }
+
+      // Add to basket
+      const addBtn = e.target.closest('[data-add-id]');
+      if (addBtn) {
+        addToBasket(addBtn.dataset.addId);
+        return;
+      }
+
+      // Quantity +/-
+      const qtyBtn = e.target.closest('[data-qty-id]');
+      if (qtyBtn) {
+        updateQuantity(qtyBtn.dataset.qtyId, Number(qtyBtn.dataset.qtyDelta));
+        return;
+      }
+
+      // Remove item
+      const removeBtn = e.target.closest('[data-remove-id]');
+      if (removeBtn) {
+        removeItem(removeBtn.dataset.removeId);
+        return;
+      }
+
+      // Keep shopping buttons inside drawer
+      if (e.target.closest('#keep-shopping-empty-btn')) {
+        closeBasket();
+      } else if (e.target.closest('#keep-shopping-sent-btn')) {
+        sentConfirmation = null;
+        renderBasket();
+        closeBasket();
+      }
+    });
+
+    document.getElementById('open-basket-btn').addEventListener('click', openBasket);
+    document.getElementById('hero-basket-btn').addEventListener('click', openBasket);
+    document.getElementById('close-basket-btn').addEventListener('click', closeBasket);
+    basketBackdrop.addEventListener('click', closeBasket);
+
+    receiptEmailInput.addEventListener('input', () => {
+      if (!emailErrorEl.classList.contains('hidden')) {
+        emailErrorEl.classList.add('hidden');
+        emailErrorEl.textContent = '';
+      }
+    });
+
+    receiptForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      emailErrorEl.classList.add('hidden');
+      emailErrorEl.textContent = '';
+
+      const trimmedEmail = receiptEmailInput.value.trim();
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!trimmedEmail || !emailRegex.test(trimmedEmail)) {
+        emailErrorEl.textContent = 'Please enter a valid email address.';
+        emailErrorEl.classList.remove('hidden');
+        return;
+      }
+
+      if (cart.length === 0) {
+        emailErrorEl.textContent = 'Your basket is empty.';
+        emailErrorEl.classList.remove('hidden');
+        return;
+      }
+
+      isSending = true;
+      sendReceiptBtn.disabled = true;
+      sendReceiptBtn.innerHTML =
+        '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Sending receipt...';
+      lucide.createIcons();
+
+      try {
+        if (!window.emailjs) {
+          throw new Error('Email service failed to load.');
+        }
+        window.emailjs.init(EMAILJS_PUBLIC_KEY);
+
+        const orderId = generateOrderId();
+        const subtotal = getSubtotal();
+        const delivery = getDelivery(subtotal);
+        const total = subtotal + delivery;
+
+        const formattedItemsText = cart
+          .map(
+            (item) =>
+              `${item.quantity}x ${item.name} — ${formatRand(
+                item.price * item.quantity
+              )}`
+          )
+          .join('\n');
+
+        await window.emailjs.send(
+          EMAILJS_SERVICE_ID,
+          EMAILJS_TEMPLATE_ID,
+          {
+            to_email: trimmedEmail,
+            order_id: orderId,
+            order_items: formattedItemsText,
+            subtotal: formatRand(subtotal),
+            delivery: delivery === 0 ? 'Free' : formatRand(delivery),
+            total: formatRand(total),
+          },
+          EMAILJS_PUBLIC_KEY
+        );
+
+        sentConfirmation = {
+          email: trimmedEmail,
+          orderId,
+          total: formatRand(total),
+        };
+        cart = [];
+        saveCart();
+        receiptEmailInput.value = '';
+        renderBasket();
+      } catch (err) {
+        const exactError =
+          (typeof err === 'string' && err) ||
+          err?.text ||
+          err?.message ||
+          'Unknown error occurred while sending your receipt.';
+        emailErrorEl.textContent = exactError;
+        emailErrorEl.classList.remove('hidden');
+      } finally {
+        isSending = false;
+        sendReceiptBtn.disabled = false;
+        sendReceiptBtn.textContent = 'Send receipt';
+      }
+    });
+
+    // Initial render
+    renderCategories();
+    renderProducts();
+    renderBasket();
+  </script>
+</body>
+</html>
